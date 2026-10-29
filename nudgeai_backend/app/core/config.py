@@ -120,6 +120,11 @@ class Settings(BaseSettings):
     expo_push_url: str = "https://exp.host/--/api/v2/push/send"
     expo_access_token: str = ""
     push_timeout_seconds: float = 10.0
+    # --- push (Firebase Cloud Messaging) ---
+    # A service account key from Firebase console → Project settings → Service accounts. Give the
+    # file path (preferred) or the JSON itself; leave both empty to keep FCM off.
+    firebase_credentials_file: str = ""
+    firebase_credentials_json: str = ""
 
     # --- uploads ---
     # Avatars are written here and served read-only at /media. Point it at a persistent volume

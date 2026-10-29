@@ -7,6 +7,7 @@ from typing import Any
 from uuid import UUID
 
 from fastapi import APIRouter, HTTPException, Query, Response, status
+from pydantic import BaseModel
 
 from app.api.deps import CurrentUser, SessionDep
 from app.db.models import Nudge
@@ -94,9 +95,33 @@ async def register_device(
 ) -> DeviceResponse:
     """Register this phone's Expo push token. Safe to call on every launch."""
     device = await notification_service.register_device(
-        session, user.id, token=payload.token, platform=payload.platform
+        session,
+        user.id,
+        token=payload.token,
+        platform=payload.platform,
+        provider=payload.provider,
     )
     return DeviceResponse.model_validate(device)
+
+
+class PushTestResult(BaseModel):
+    devices: int
+    accepted: int
+
+
+@router.post("/devices/test", response_model=PushTestResult)
+async def send_test_push(user: CurrentUser, session: SessionDep) -> PushTestResult:
+    """Send a test notification to this account's phones, to check push is wired up end to end."""
+    devices = await notification_service.live_device_count(session, user.id)
+    row = await notification_service.create_notification(
+        session,
+        user.id,
+        kind="system",
+        title="Push is working",
+        body="This is a test notification from Nudge.",
+    )
+    accepted = await notification_service.deliver(session, user.id, [row.id])
+    return PushTestResult(devices=devices, accepted=accepted)
 
 
 @router.delete("/devices", status_code=status.HTTP_204_NO_CONTENT)

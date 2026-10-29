@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import re
 from datetime import date, datetime
 from typing import Annotated, Literal
 from uuid import UUID
@@ -590,13 +591,26 @@ class InboxResponse(BaseModel):
 
 
 class DeviceRegister(BaseModel):
-    token: str = Field(min_length=10, max_length=255, pattern=r"^(Expo|Exponent)PushToken\[.+\]$")
+    token: str = Field(min_length=10, max_length=512)
     platform: Literal["ios", "android", "web"]
+    # "expo": an Expo push token. "fcm": a Firebase Cloud Messaging registration token.
+    provider: Literal["expo", "fcm"] = "expo"
+
+    @model_validator(mode="after")
+    def _token_matches_provider(self) -> DeviceRegister:
+        if self.provider == "expo" and not re.fullmatch(
+            r"(Expo|Exponent)PushToken\[.+\]", self.token
+        ):
+            raise ValueError("not an Expo push token")
+        if self.provider == "fcm" and re.search(r"\s", self.token):
+            raise ValueError("not a Firebase registration token")
+        return self
 
 
 class DeviceResponse(ORMModel):
     id: UUID
     platform: str
+    provider: str = "expo"
     created_at: datetime
 
 

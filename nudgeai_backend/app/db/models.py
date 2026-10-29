@@ -380,7 +380,7 @@ class Nudge(Base):
 
 
 class Device(Base):
-    """A phone that can receive push notifications (an Expo push token)."""
+    """A phone that can receive push notifications (an Expo or Firebase push token)."""
 
     __tablename__ = "devices"
 
@@ -390,8 +390,10 @@ class Device(Base):
     user_id: Mapped[UUID] = mapped_column(
         PgUUID(as_uuid=True), ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True
     )
-    token: Mapped[str] = mapped_column(String(255), unique=True, nullable=False)
+    token: Mapped[str] = mapped_column(String(512), unique=True, nullable=False)
     platform: Mapped[str] = mapped_column(String(16), nullable=False)
+    # Which push service the token belongs to: "expo" or "fcm" (Firebase Cloud Messaging).
+    provider: Mapped[str] = mapped_column(String(8), default="expo", server_default="expo")
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
     last_seen_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now()
@@ -401,6 +403,7 @@ class Device(Base):
 
     __table_args__ = (
         CheckConstraint("platform in ('ios','android','web')", name="ck_device_platform"),
+        CheckConstraint("provider in ('expo','fcm')", name="ck_device_provider"),
     )
 
 

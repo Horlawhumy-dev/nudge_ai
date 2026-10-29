@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import logging
 from datetime import UTC, datetime
+from typing import Any
 from uuid import UUID
 
 from sqlalchemy import func, select, update
@@ -11,7 +12,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.config import get_settings
 from app.db.models import Device, Nudge, Preference
-from app.infra import push
+from app.infra import fcm, push
 from app.services.core_service import NotFound
 
 log = logging.getLogger(__name__)
@@ -137,23 +138,35 @@ async def create_notification(
 
 
 async def register_device(
-    session: AsyncSession, user_id: UUID, *, token: str, platform: str
+    session: AsyncSession, user_id: UUID, *, token: str, platform: str, provider: str = "expo"
 ) -> Device:
     """Attach a push token to this user. A token seen before moves to the current user, so a
     shared phone sends to whoever signed in last, and a revived token is switched back on."""
     device = await session.scalar(select(Device).where(Device.token == token))
     now = datetime.now(UTC)
     if device is None:
-        device = Device(user_id=user_id, token=token, platform=platform)
+        device = Device(user_id=user_id, token=token, platform=platform, provider=provider)
         session.add(device)
     else:
         device.user_id = user_id
         device.platform = platform
+        device.provider = provider
         device.disabled_at = None
         device.last_seen_at = now
     await session.commit()
     await session.refresh(device)
     return device
+
+
+async def live_device_count(session: AsyncSession, user_id: UUID) -> int:
+    return int(
+        await session.scalar(
+            select(func.count())
+            .select_from(Device)
+            .where(Device.user_id == user_id, Device.disabled_at.is_(None))
+        )
+        or 0
+    )
 
 
 async def unregister_device(session: AsyncSession, user_id: UUID, *, token: str) -> None:
@@ -186,6 +199,30 @@ def _message(token: str, row: Nudge) -> dict[str, object]:
     }
 
 
+def _fcm_message(token: str, row: Nudge) -> dict[str, object]:
+    """The same notification as a Firebase message. FCM data values must all be strings."""
+    data = {
+        "nudge_id": str(row.id),
+        "kind": row.kind,
+        "habit_id": str(row.habit_id) if row.habit_id else "",
+        "task_id": str(row.task_id) if getattr(row, "task_id", None) else "",
+    }
+    urgent = row.kind in ("streak", "reminder")
+    return {
+        "token": token,
+        "notification": {"title": row.title or "Nudge", "body": row.body or ""},
+        "data": data,
+        "android": {
+            "priority": "HIGH" if urgent else "NORMAL",
+            "notification": {"channel_id": "habit-reminders", "color": "#A855F7"},
+        },
+        "apns": {
+            "headers": {"apns-priority": "10" if urgent else "5"},
+            "payload": {"aps": {"sound": "default"}},
+        },
+    }
+
+
 async def deliver(session: AsyncSession, user_id: UUID, nudge_ids: list[UUID]) -> int:
     """Push the given delivered nudges to every live device of the user.
 
@@ -212,10 +249,26 @@ async def deliver(session: AsyncSession, user_id: UUID, nudge_ids: list[UUID]) -
         )
         if not rows or not devices:
             return 0
-        pairs = [(device, _message(device.token, row)) for row in rows for device in devices]
-        tickets = await push.send_expo([m for _, m in pairs])
         accepted = 0
-        for (device, _), ticket in zip(pairs, tickets, strict=False):
+        sent: list[tuple[Device, dict[str, Any]]] = []
+        for provider, send, build in (
+            ("expo", push.send_expo, _message),
+            ("fcm", fcm.send_fcm, _fcm_message),
+        ):
+            pairs = [
+                (device, build(device.token, row))
+                for row in rows
+                for device in devices
+                if (device.provider or "expo") == provider
+            ]
+            if not pairs:
+                continue
+            if provider == "fcm" and not fcm.enabled():
+                log.info("skipping %d firebase message(s): firebase isn't configured", len(pairs))
+                continue
+            tickets = await send([m for _, m in pairs])
+            sent.extend((device, t) for (device, _), t in zip(pairs, tickets, strict=False))
+        for device, ticket in sent:
             if ticket.get("status") == "ok":
                 accepted += 1
             elif (ticket.get("details") or {}).get("error") == "DeviceNotRegistered":

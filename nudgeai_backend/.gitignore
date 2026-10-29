@@ -18,3 +18,4 @@ alembic/versions/*.db
 
 # Uploaded files (avatars)
 media/
+firebase-service-account.json
