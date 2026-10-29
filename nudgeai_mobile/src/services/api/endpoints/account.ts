@@ -26,10 +26,14 @@ export const accountApi = {
     });
   },
 
-  /** Everything the account holds, as JSON. */
-  async exportData() {
-    const { data } = await api.get<Record<string, unknown>>('/account/export');
-    return data;
+  /** Everything the account holds, laid out as a branded PDF (raw bytes). */
+  async exportPdf() {
+    const { data } = await api.get<ArrayBuffer>('/account/export', {
+      params: { format: 'pdf' },
+      responseType: 'arraybuffer',
+      timeout: 60_000,
+    });
+    return new Uint8Array(data);
   },
 
   async changePlan(plan: 'free' | 'pro', period: 'monthly' | 'yearly') {

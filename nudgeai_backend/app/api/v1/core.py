@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from collections.abc import Awaitable, Callable
 from datetime import UTC, date, datetime, timedelta
-from typing import Any
+from typing import Any, Literal
 from uuid import UUID
 
 from fastapi import APIRouter, HTTPException, Query, Request, Response, status
@@ -539,11 +539,21 @@ async def send_feedback(
 
 
 @router.get("/account/export")
-async def export_account(user: CurrentUser, session: SessionDep) -> Response:
-    """Download everything the app holds about you ("Download my data")."""
+async def export_account(
+    user: CurrentUser, session: SessionDep, format: Literal["json", "pdf"] = "json"
+) -> Response:
+    """Download everything the app holds about you ("Download my data"), as JSON or a PDF."""
     import json
 
+    from app.services import export_pdf
+
     data = await account_service.export_data(session, user)
+    if format == "pdf":
+        return Response(
+            content=export_pdf.render(data),
+            media_type="application/pdf",
+            headers={"Content-Disposition": 'attachment; filename="nudge-data.pdf"'},
+        )
     return Response(
         content=json.dumps(data, indent=2),
         media_type="application/json",

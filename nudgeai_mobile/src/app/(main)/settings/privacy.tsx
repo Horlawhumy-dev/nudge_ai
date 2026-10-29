@@ -1,6 +1,8 @@
 import { useRouter } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
-import { AppState, Linking, Share } from 'react-native';
+import { File, Paths } from 'expo-file-system';
+import * as Sharing from 'expo-sharing';
+import { AppState, Linking } from 'react-native';
 
 import { ConfirmDialog, ListRow, Screen, ScreenHeader, SectionCard, Text } from '@/components/ui';
 import { DEMO_MODE } from '@/constants/env';
@@ -11,9 +13,18 @@ import { useChatStore } from '@/store/useChatStore';
 import { toast } from '@/store/useToastStore';
 import { colors } from '@/theme';
 
+/** Fetch the PDF, keep it in the cache folder, and open the share sheet (save, print, send). */
 async function shareExport() {
-  const data = await accountApi.exportData();
-  await Share.share({ title: 'My Nudge data', message: JSON.stringify(data, null, 2) });
+  const bytes = await accountApi.exportPdf();
+  const file = new File(Paths.cache, 'nudge-data.pdf');
+  file.create({ overwrite: true });
+  file.write(bytes);
+  if (!(await Sharing.isAvailableAsync())) throw new Error('sharing unavailable');
+  await Sharing.shareAsync(file.uri, {
+    mimeType: 'application/pdf',
+    dialogTitle: 'My Nudge data',
+    UTI: 'com.adobe.pdf',
+  });
 }
 
 export default function PrivacyAndSecurity() {

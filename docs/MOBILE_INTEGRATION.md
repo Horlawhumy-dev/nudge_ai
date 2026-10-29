@@ -143,3 +143,5 @@ A `task_create` proposal (from chat, voice or a photo) can't be confirmed until 
 - `PATCH /proposals/{id}` with any of `title`, `date`, `start_time`, `end_time`, `priority` (only while `pending`). `start_time: null` makes it all-day. A date is required. Saving marks the proposal `when_confirmed: true` and returns the new `summary`.
 - `POST /proposals/{id}/confirm` on a `task_create` that isn't `when_confirmed` returns 409 "Confirm the date and time first." The app's Confirm button sends the card's date/time through the PATCH first; with no date on the card it opens the editor instead.
 - `POST /vision/extract?note=...` takes the instruction typed with the photo (max 500 chars).
+
+`GET /account/export?format=pdf` returns the same data as a branded PDF (default is JSON). "Download my data" uses it and opens the share sheet.

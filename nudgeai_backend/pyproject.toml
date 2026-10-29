@@ -6,6 +6,7 @@ readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [
     "fastapi>=0.115",
+    "reportlab>=4.2",
     "uvicorn[standard]>=0.32",
     "pydantic>=2.9",
     "pydantic-settings>=2.6",
@@ -65,7 +66,7 @@ plugins = ["pydantic.mypy"]
 warn_unreachable = true
 
 [[tool.mypy.overrides]]
-module = ["alembic.*", "pgvector.*"]
+module = ["alembic.*", "pgvector.*", "reportlab.*"]
 ignore_missing_imports = true
 
 [tool.pytest.ini_options]
