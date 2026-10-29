@@ -4,7 +4,7 @@
 
 Built for the **Meta Global AI Developer Hackathon** — **Startups track**, problem statement **"Build for Your World"**.
 
-> **Status (Oct 28, 2026): built and running end to end in development.** The backend (auth, habits, tasks, the nudge engine and worker, chat with confirm-gated tool calls, voice, photo-to-tasks, traces, analytics, Cloudinary avatars) and the mobile app wired to it are done and tested. What is still open is listed under [Status and open items](#status-and-open-items).
+> **Status (Oct 29, 2026): built and running end to end in development.** The backend (auth, habits, tasks, the nudge engine and worker, chat with confirm-gated tool calls, voice, photo-to-tasks, traces, analytics, Cloudinary avatars) and the mobile app wired to it are done and tested. What is still open is listed under [Status and open items](#status-and-open-items).
 
 ---
 
@@ -15,9 +15,10 @@ Reminder apps either stay silent or nag. Alarms startle, notifications get muted
 ## What NudgeAI does
 
 - **Decides when to nudge, deterministically.** A rules engine (quiet hours, cooldowns, snooze history, habit stacking, streak protection, a morning digest) runs *before* any model call. The model only writes the sentence you read, in your name and chosen tone. Every suppressed nudge logs the rule that stopped it, so "why didn't it nudge me?" always has an answer.
-- **Takes actions, with your consent.** Ask "push my 10am deep work to 11" by voice. The agent plans the change with tool calls and returns a *proposal*. Nothing is written until you confirm.
+- **Takes actions, with your consent.** Ask "push my 10am deep work to 11" by voice. The agent plans the change with tool calls and returns a *proposal*. Nothing is written until you confirm. It never guesses a day or time: it asks, and every suggested task has an Edit button and needs its day and time approved before it is added.
+- **Reminds you about tasks.** A task with a start time gets one reminder about 10 minutes before it begins, respecting quiet hours and your tone. The assistant only promises what exists.
 - **Understands more than text.** Speak to it, or photograph a whiteboard, schedule or email and get proposed tasks and habits back.
-- **Is verifiable.** Every agent turn stores a trace (route chosen, each hop and tool step, proposals, tokens, cost, latency) that the app can read back, and 341 backend tests plus 169 mobile tests check the behaviours we claim. There is no separate model-eval suite yet.
+- **Is verifiable.** Every agent turn stores a trace (route chosen, each hop and tool step, proposals, tokens, cost, latency) that the app can read back, and 430 backend tests plus 317 mobile tests check the behaviours we claim. There is no separate model-eval suite yet.
 
 ## How we use Meta's models
 
@@ -115,12 +116,11 @@ Quality gates: `make check` in each project (read-only: lint, types, tests).
 
 ## Status and open items
 
-Built and tested: auth with emailed codes, habits and tasks (recurring, undo, plan limits), the nudge engine and worker, chat with proposals the user must confirm, voice input, photo-to-tasks, agent traces, analytics and weekly report, notification inbox and push, Cloudinary avatars, and the mobile app wired to all of it.
+Built and tested: auth with emailed codes, habits and tasks (recurring, undo, plan limits, task reminders, paged lists), the nudge engine and worker, chat with proposals the user must confirm, voice input, photo-to-tasks, agent traces, analytics and weekly report, notification inbox and push, Cloudinary avatars, and the mobile app wired to all of it.
 
 Not done, or not verified:
 
-- **No end-to-end run on a device yet.** The mobile tests mock the network; push, the microphone and photo upload need a real-device pass.
-- **Voice with a real Meta key is unconfirmed.** The transcription route and WAV format follow Meta's docs, but the request fields and reply shape haven't been checked against a live key.
+- **No end-to-end run on a device yet.** The mobile tests mock the network; push, the microphone and photo upload need a real-device pass (the photo and avatar uploads were just changed to send the file's own bytes and are untested on a phone).
 - **Push needs an EAS project id** (`npx eas-cli init`) and a development build.
 - **Email change** isn't available in the app (backend supports it); **billing is a stub**; no model-eval suite; avatars on local disk unless Cloudinary is configured.
 - **Production settings** still to set: `ENVIRONMENT`, `BILLING_STUB_ENABLED=false`, `CORS_ORIGINS`, a verified Resend domain.

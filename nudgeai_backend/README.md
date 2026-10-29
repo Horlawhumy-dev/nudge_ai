@@ -8,19 +8,22 @@ uses the API, and `../docs/NudgeAI_Meta_AI_Developer_7Day_Hackathon_MVP_Product_
 ## Status
 
 All three planned phases are implemented. `make check` runs `ruff`, `ruff format --check`, strict `mypy`
-and the full suite against a real PostgreSQL 16 + pgvector database (**341 passed, 1 skipped**).
+and the full suite against a real PostgreSQL 16 + pgvector database (**430 tests, 1 skipped**).
 
-- **API:** 68 paths under `/api/v1` (interactive docs at `/docs`): auth with emailed codes and rotating
+- **API:** 70 paths under `/api/v1` (interactive docs at `/docs`): auth with emailed codes and rotating
   refresh tokens, profile and avatar, habits, tasks (recurring, soft delete and restore), preferences,
   plans and limits, notifications and push devices, chat (server-sent events), conversations, proposals,
   speech, photo extraction, traces, analytics and the weekly report, feedback, and a data export.
 - **Nudge engine:** deterministic rules (quiet hours, cooldowns, snoozes, stacking, streak protection,
   digest) decide first; the model only writes the sentence. `make worker` runs it, plus recurring-task
-  rolling and the Monday weekly report.
+  rolling, the Monday weekly report and task reminders (one push about 10 minutes before a task with a
+  start time, kind `reminder`, held back by quiet hours unless the task is high priority and allowed).
 - **Assistant:** a tiered model router with budgets and a semantic cache, and tool calls that only ever
-  become proposals until the user confirms (`task_create`, `task_update`, `task_complete`,
+  become proposals until the user confirms. It is told the user's local date and time and must ask for a missing day or time rather than
+  guess. A suggested task can be changed with `PATCH /proposals/{id}` and cannot be confirmed until its day
+  and time are approved (`task_create`, `task_update`, `task_complete`,
   `habit_create`, `habit_complete`, memory tools; reads such as `tasks_list` run directly).
-- **Database:** migrations `0001` to `0011`, 21 tables, `alembic check` reports no drift.
+- **Database:** migrations `0001` to `0013`, 21 tables, `alembic check` reports no drift.
 - **Skipped in the suite:** one real-embedder recall test that needs `META_API_KEY` and an embedding model.
 
 ### Running without an API key
@@ -32,8 +35,6 @@ endpoints; set `FORCE_FAKE_MODELS=true` to override a key that is present.
 ### Not done or not verified
 
 - Chat streaming: the fast model (Baseten) streams word by word, but waiting for the first word dominates (1.3 to 2.3 s, with the occasional multi-second stall), so streaming moves the first sentence only ~0.05 to 0.3 s earlier. The Meta Model API sends its reply in one or two large chunks.
-- Voice with a real Meta key: the route (`POST /v1/asr/transcribe`) and WAV format follow Meta's docs, but the
-  multipart field names and reply field haven't been checked against a live key (`app/ai/speech.py`).
 - Billing is a stub (`BILLING_STUB_ENABLED`); turn it off in production.
 - No embedding model from Meta yet, so memory search uses an offline stand-in.
 - No model-eval suite; `scripts/probe_meta.py` is the manual live probe.
@@ -77,7 +78,7 @@ and the model ids `MODEL_FAST` / `MODEL_SMART` / `MODEL_DEEP` / `MUSE_VOICE_MODE
 
 ```bash
 make install            # virtualenv + dependencies
-make db-migrate         # apply migrations 0001 to 0011
+make db-migrate         # apply migrations 0001 to 0013
 make run                # API on http://127.0.0.1:8079 (docs at /docs)
 make worker             # the nudge worker, in a second terminal
 ```
@@ -189,7 +190,7 @@ per-million-token rates in `app/models/registry.py`.
 - **Voice upload** (`POST /speech/transcribe`, the fallback): the app sends a mono 16-bit WAV; the server forwards it to Meta's
   speech model and returns text. Audio is held in memory only, never written to disk or the database.
 - **Spoken replies** (`POST /speech/synthesize`): ElevenLabs text to speech, the one non-Meta AI service, because Meta has no speech-output model. Returns MP3. 503 when `ELEVENLABS_API_KEY` is unset (the app then uses the phone's voice), 502 when the service fails. Billed per character, so requests are capped (`TTS_MAX_CHARS`), rate limited and recent results cached. Free ElevenLabs plans can only use *premade* voices through the API (library voices return 402); the default is "Sarah".
-- **Photos** (`POST /vision/extract`): a to-do list or whiteboard becomes task and habit *proposals*.
+- **Photos** (`POST /vision/extract?note=`): the optional `note` is the person's own instruction sent with the photo. A to-do list or whiteboard becomes task and habit *proposals*.
   The model gets only the two "create" tools, and text inside the image is treated as data, so an image
   cannot trigger other actions. Nothing is saved until the user confirms.
 - **Avatars:** Cloudinary when configured (cropped square around the face, small `avatar_thumb_url` for
