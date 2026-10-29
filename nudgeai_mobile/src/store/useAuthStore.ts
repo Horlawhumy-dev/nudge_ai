@@ -4,6 +4,7 @@ import { persist } from 'zustand/middleware';
 import { DEMO_CODE, DEMO_EMAIL, DEMO_MODE, DEMO_PASSWORD } from '@/constants/env';
 import { SLEEP_TIMES, WAKE_TIMES } from '@/features/onboarding/data';
 import { sleep } from '@/lib/format';
+import { mediaUrl } from '@/lib/media';
 import { ApiError } from '@/services/api/errors';
 import { authApi } from '@/services/api/endpoints/auth';
 import { profileApi } from '@/services/api/endpoints/profile';
@@ -74,8 +75,8 @@ function fromApi(u: ApiUser, nickname?: string): User {
     name: u.name ?? '',
     email: u.email,
     nickname,
-    avatarUri: u.avatar_url ?? undefined,
-    avatarThumbUri: u.avatar_thumb_url ?? undefined,
+    avatarUri: mediaUrl(u.avatar_url),
+    avatarThumbUri: mediaUrl(u.avatar_thumb_url),
   };
 }
 
@@ -405,8 +406,8 @@ export const useAuthStore = create<AuthState>()(
               ? {
                   user: {
                     ...s.user,
-                    avatarUri: saved.avatar_url ?? undefined,
-                    avatarThumbUri: saved.avatar_thumb_url ?? undefined,
+                    avatarUri: mediaUrl(saved.avatar_url),
+                    avatarThumbUri: mediaUrl(saved.avatar_thumb_url),
                   },
                 }
               : s

@@ -15,7 +15,7 @@ import { SeeMore } from '@/features/home/components/SeeMore';
 import { usePaging } from '@/hooks/usePaging';
 import { TaskList } from '@/features/tasks/components/TaskList';
 import { TaskSheet } from '@/features/tasks/components/TaskSheet';
-import { doneCount, isForToday } from '@/features/tasks/utils';
+import { byTimeOfDay, doneCount, isForToday } from '@/features/tasks/utils';
 import { unreadCount } from '@/features/notifications/utils';
 import { useNow } from '@/hooks/useNow';
 import { greeting } from '@/lib/format';
@@ -39,9 +39,7 @@ export default function Home() {
 
   const isEmpty = habits.length === 0 && tasks.length === 0;
   const now = useNow();
-  const todayTasks = tasks
-    .filter((t) => isForToday(t, now))
-    .sort((a, b) => Number(b.done) - Number(a.done));
+  const todayTasks = tasks.filter((t) => isForToday(t, now)).sort(byTimeOfDay);
   const pagedHabits = usePaging(habits);
   const pagedTasks = usePaging(todayTasks);
   const message = allDoneToday(habits)

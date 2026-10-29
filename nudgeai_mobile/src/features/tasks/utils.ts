@@ -74,6 +74,14 @@ function byDue(a: Task, b: Task): number {
   return dueAt(a).getTime() - dueAt(b).getTime();
 }
 
+/** Earliest first by start time; all-day tasks come after the timed ones. */
+export function byTimeOfDay(a: Task, b: Task): number {
+  if (a.startTime === b.startTime) return 0;
+  if (!a.startTime) return 1;
+  if (!b.startTime) return -1;
+  return a.startTime.localeCompare(b.startTime);
+}
+
 /** Groups tasks into Overdue / Completed / Upcoming (each ordered by due time), dropping empty ones. */
 export function groupTasks(tasks: readonly Task[], now: Date = new Date()): TaskSection[] {
   return SECTION_ORDER.map((s) => ({

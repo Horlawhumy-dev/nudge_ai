@@ -109,3 +109,14 @@ describe('limitSections', () => {
     ]);
   });
 });
+
+describe('byTimeOfDay', () => {
+  it('orders by start time with all-day tasks last', () => {
+    const { byTimeOfDay } = jest.requireActual('../utils');
+    const t = (id: string, startTime: string | null) => ({ id, startTime }) as never;
+    const sorted = [t('c', null), t('b', '14:00'), t('a', '09:30'), t('d', '09:05')].sort(
+      byTimeOfDay
+    );
+    expect(sorted.map((x: { id: string }) => x.id)).toEqual(['d', 'a', 'b', 'c']);
+  });
+});
