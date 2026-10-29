@@ -48,3 +48,6 @@ example
 /ios
 /android
 .env
+
+# Firebase client config (see app.config.js)
+/firebase/

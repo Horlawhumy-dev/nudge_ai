@@ -67,8 +67,17 @@ export const notificationsApi = {
 
 export const devicesApi = {
   /** Idempotent: safe to call on every launch. */
-  async register(token: string, platform: 'ios' | 'android' | 'web') {
-    await api.post('/devices', { token, platform });
+  async register(
+    token: string,
+    platform: 'ios' | 'android' | 'web',
+    provider: 'expo' | 'fcm' = 'expo'
+  ) {
+    await api.post('/devices', { token, platform, provider });
+  },
+  /** Ask the server to push a test notification to this account's phones. */
+  async sendTest() {
+    const { data } = await api.post<{ devices: number; accepted: number }>('/devices/test');
+    return data;
   },
   async unregister(token: string) {
     await api.delete('/devices', { params: { token } });

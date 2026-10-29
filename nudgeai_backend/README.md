@@ -23,7 +23,7 @@ and the full suite against a real PostgreSQL 16 + pgvector database (**430 tests
   guess. A suggested task can be changed with `PATCH /proposals/{id}` and cannot be confirmed until its day
   and time are approved (`task_create`, `task_update`, `task_complete`,
   `habit_create`, `habit_complete`, memory tools; reads such as `tasks_list` run directly).
-- **Database:** migrations `0001` to `0013`, 21 tables, `alembic check` reports no drift.
+- **Database:** migrations `0001` to `0014`, 21 tables, `alembic check` reports no drift.
 - **Skipped in the suite:** one real-embedder recall test that needs `META_API_KEY` and an embedding model.
 
 ### Running without an API key
@@ -71,14 +71,14 @@ token hash. It keeps the plumbing exercised but has no semantic recall.
 
 Other keys (all optional): `RESEND_API_KEY` and an `EMAIL_FROM` on a domain verified in Resend (the shared
 `onboarding@resend.dev` sender only reaches the Resend account owner), `CLOUDINARY_CLOUD_NAME` /
-`CLOUDINARY_API_KEY` / `CLOUDINARY_API_SECRET` (avatars; local disk when empty), `EXPO_ACCESS_TOKEN` (push),
+`CLOUDINARY_API_KEY` / `CLOUDINARY_API_SECRET` (avatars; local disk when empty), `EXPO_ACCESS_TOKEN` (Expo push), `FIREBASE_CREDENTIALS_FILE` (Firebase push, see `../docs/FIREBASE_PUSH.md`),
 and the model ids `MODEL_FAST` / `MODEL_SMART` / `MODEL_DEEP` / `MUSE_VOICE_MODEL`. See `.env.example`.
 
 ### 3. Install, migrate, run
 
 ```bash
 make install            # virtualenv + dependencies
-make db-migrate         # apply migrations 0001 to 0013
+make db-migrate         # apply migrations 0001 to 0014
 make run                # API on http://127.0.0.1:8079 (docs at /docs)
 make worker             # the nudge worker, in a second terminal
 ```

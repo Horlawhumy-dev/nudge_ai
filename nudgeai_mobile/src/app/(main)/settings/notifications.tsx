@@ -1,6 +1,6 @@
 import { Linking } from 'react-native';
 
-import { Screen, ScreenHeader } from '@/components/ui';
+import { ListRow, Screen, ScreenHeader, SectionCard } from '@/components/ui';
 import { ToggleRow } from '@/features/settings/components/ToggleRow';
 import { usePreferencesStore, type NotificationKey } from '@/store/usePreferencesStore';
 import type { IconName } from '@/components/ui';
@@ -9,6 +9,9 @@ import {
   remindersAvailable,
   requestReminderPermission,
 } from '@/services/notifications';
+import { DEMO_MODE } from '@/constants/env';
+import { devicesApi } from '@/services/api/endpoints/notifications';
+import { registerDevice } from '@/services/push';
 import { toast } from '@/store/useToastStore';
 import { colors } from '@/theme';
 
@@ -69,6 +72,23 @@ export default function NotificationSettings() {
     setNotification(key, value);
   };
 
+  /** Register this phone, then ask the server to push to it, to check delivery end to end. */
+  const sendTest = async () => {
+    try {
+      await registerDevice();
+      const { devices, accepted } = await devicesApi.sendTest();
+      if (devices === 0) {
+        toast.error('This phone isn’t registered for push yet. Allow notifications first.');
+      } else if (accepted === 0) {
+        toast.error('The push service didn’t accept it. Check the server log.');
+      } else {
+        toast.success('Test sent. It should arrive in a moment.');
+      }
+    } catch {
+      toast.error('Couldn’t reach the server. Check your connection.');
+    }
+  };
+
   return (
     <Screen scroll background={colors.background} contentStyle={{ gap: 14, paddingTop: 8 }}>
       <ScreenHeader title="Notification settings" />
@@ -82,6 +102,16 @@ export default function NotificationSettings() {
           onValueChange={(v) => void change(item.key, v)}
         />
       ))}
+      {DEMO_MODE ? null : (
+        <SectionCard>
+          <ListRow
+            title="Send a test notification"
+            subtitle="Check that push reaches this phone"
+            icon="paper-plane-outline"
+            onPress={() => void sendTest()}
+          />
+        </SectionCard>
+      )}
     </Screen>
   );
 }

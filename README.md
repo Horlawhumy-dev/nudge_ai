@@ -121,7 +121,7 @@ Built and tested: auth with emailed codes, habits and tasks (recurring, undo, pl
 Not done, or not verified:
 
 - **No end-to-end run on a device yet.** The mobile tests mock the network; push, the microphone and photo upload need a real-device pass (the photo and avatar uploads were just changed to send the file's own bytes and are untested on a phone).
-- **Push needs an EAS project id** (`npx eas-cli init`) and a development build.
+- **Push needs a development build** plus either Firebase set up ([`docs/FIREBASE_PUSH.md`](docs/FIREBASE_PUSH.md)) or an EAS project id (`npx eas-cli init`) for Expo push. Neither has been tried on a real phone.
 - **Email change** isn't available in the app (backend supports it); **billing is a stub**; no model-eval suite; avatars on local disk unless Cloudinary is configured.
 - **Production settings** still to set: `ENVIRONMENT`, `BILLING_STUB_ENABLED=false`, `CORS_ORIGINS`, a verified Resend domain.
 
