@@ -5,6 +5,10 @@ FastAPI backend for **NudgeAI** — a voice-first habit and task companion.
 See `../docs/BACKEND_PLAN.md` for the design, `../docs/MOBILE_INTEGRATION.md` for how the mobile app
 uses the API, and `../docs/NudgeAI_Meta_AI_Developer_7Day_Hackathon_MVP_Product_Spec.docx` for the product spec.
 
+## Demo data
+
+With the API running and a verified account, `python scripts/seed_demo.py you@example.com 'password'` adds a 10:00 "Deep work" task, a quiet-hours window around the current time and a habit due inside it, then prints the engine's dry-run rule log. It has not been run against a live server yet, so try it once before recording.
+
 ## Status
 
 Phases 1–4 of [`../docs/BACKEND_PLAN.md`](../docs/BACKEND_PLAN.md) are implemented. Not done: the labelled eval suite (Phase 5) and public deployment (Phase 6). `make check` runs `ruff`, `ruff format --check`, strict `mypy`
