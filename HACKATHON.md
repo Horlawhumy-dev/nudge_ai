@@ -4,7 +4,7 @@ Meta Global AI Developer Hackathon, Startups track. Window: Oct 26 (kickoff) to 
 
 ## The baseline
 
-The git tag `pre-hackathon-baseline` marks commit `cd64108` ("Port backend phases 1-2 verbatim from nudgeai_bend"). It is the pre-event backend, started Sept 27 in a separate repository and imported unchanged:
+The git tag `pre-hackathon-baseline` marks commit `2eabf62` ("Port backend phases 1-2 verbatim from nudgeai_bend"). It is the pre-event backend, started Sept 27 in a separate repository and imported unchanged:
 
 - FastAPI service with auth, habits, tasks and memory with pgvector search
 - A model router and a confirm-gated tool loop (proposals), on a different model provider
