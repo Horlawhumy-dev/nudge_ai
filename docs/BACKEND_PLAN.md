@@ -6,9 +6,11 @@ Hackathon (Startups track)**. Companion to
 [`HACKATHON_PLAN.md`](HACKATHON_PLAN.md).
 
 - **Code location:** `nudgeai_backend/` (renamed from the old `nudgeai_bend`)
-- **Status:** Phases 1–2 built before the event (pre-hackathon baseline, Sept 27 –
-  Oct 3). Phases 3–6 are hackathon work.
-- **Updated:** 2026-10-26
+- **Status (Nov 4):** Phases 1–4 done. Phase 5 is half done (traces yes, eval suite
+  no). Phase 6 is open (no deployment); repo hygiene is done. Phases 1–2 were built
+  before the event (pre-hackathon baseline); the Meta swap and Phases 3–5 are
+  hackathon work.
+- **Updated:** 2026-11-04
 - **Build window:** Oct 27 – Nov 4. **Submission due Nov 4, 9:00 PM ET.**
 
 ---
@@ -173,12 +175,12 @@ confirm-gated `ToolProposal`s, `/metrics`.
 - Tests: client unit tests using `FakeClient`; the **20-prompt router suite**
   re-run against the new tiers.
 
-**Gate 2b:** `POST /chat` streams from a real Meta model; the router suite passes;
+**Gate 2b (done):** `POST /chat` streams from a real Meta model; the router suite passes;
 a `fast` request is served by Muse Spark Open on Baseten.
 
 ---
 
-## 8. Phase 3 — Nudge Decision Engine  *(Oct 28–29)*
+## 8. Phase 3 — Nudge Decision Engine  *(Oct 28–29)*  ✅ done
 
 Unchanged in design. Pure, ordered, individually testable rules in
 `app/engine/rules.py`:
@@ -203,29 +205,29 @@ Files: `engine/{rules,scheduler,composer,policy,worker}.py`,
 
 Insights: numbers are computed deterministically; the model only phrases them.
 
-**Gate 3:** 3 habits → plausible nudges, none in quiet hours; an at-risk streak
+**Gate 3 (covered by unit and API tests; not run as one live end-to-end session):** 3 habits → plausible nudges, none in quiet hours; an at-risk streak
 fires earlier; snooze twice stops it; completing increments the streak; kill the
 worker mid-flight and nothing is lost or double-sent; full trace for one nudge
 (rule log → model → tokens → text).
 
 ---
 
-## 9. Phase 4 — Voice and multimodal  *(Oct 30 and Nov 1)*
+## 9. Phase 4 — Voice and multimodal  *(Oct 30 and Nov 1)*  ✅ done (differs from plan, see below)
 
-- `POST /speech/transcribe`: audio upload → **Muse Voice Transcribe** → text,
+- `POST /speech/transcribe` (done): audio upload → **Muse Voice Transcribe** → text,
   which then goes into the normal chat path. The mobile mic button calls this.
-- `POST /chat/vision` (or an image part on `/chat`): photo or screenshot of a
+- Photo extraction (done, as `POST /vision/extract`, not `/chat/vision`): photo or screenshot of a
   whiteboard, schedule or email → **Muse Spark** returns structured tasks/habits
   → they become `ToolProposal`s the user confirms. Nothing is written without
   confirmation.
 - Validate image type and size server-side; treat extracted text as data, never
   as instructions.
-- TTS stays a pre-generated `audio_url` per nudge for Pro. No duplex streaming.
+- Plan changed: spoken replies are generated on request through ElevenLabs (`POST /speech/synthesize`), not a pre-generated `audio_url` per nudge. Live transcription over a WebSocket was added. No duplex streaming.
 
-**Gate 4:** a spoken "push my 10am deep work to 11" produces a proposal; a photo
+**Gate 4 (endpoints and tests done; microphone and photo not yet checked on a phone):** a spoken "push my 10am deep work to 11" produces a proposal; a photo
 of a handwritten to-do list produces a correct task proposal.
 
-## 10. Phase 5 — Verifiable agent: traces and evals  *(Nov 2)*
+## 10. Phase 5 — Verifiable agent: traces and evals  *(Nov 2)*  ◐ partly done: traces yes, evals not done
 
 Follows the "Agents 102: verifiable agents" session.
 
@@ -236,15 +238,15 @@ Follows the "Agents 102: verifiable agents" session.
   quiet-hours respected, injection attempt via memory/calendar text refused).
   Prints pass/fail and exits non-zero on regression, so it can run in CI.
 
-**Gate 5:** the eval suite is green and its output is shown in the demo.
+**Gate 5 (not met):** there is no `evals/` suite yet. Trace storage and `GET /traces` exist and are tested; the labelled pass/fail scenarios do not.
 
-## 11. Phase 6 — Deploy and submit  *(Nov 2–4)*
+## 11. Phase 6 — Deploy and submit  *(Nov 2–4)*  ◐ repo hygiene done, deployment not done
 
-- Deploy the API to a public host (Railway, Fly or Modal) with managed Postgres
+- [ ] Deploy the API to a public host (Railway, Fly or Modal) with managed Postgres
   (pgvector enabled) and Redis. Run `alembic upgrade head` from empty.
-- Seed demo data. Keep recorded model responses as a fallback for the video.
-- Health check and `/metrics` reachable. CORS set for the client.
-- Public repo hygiene: no secrets, `HACKATHON.md` listing what is new since
+- [ ] Seed demo data. Keep recorded model responses as a fallback for the video.
+- [ ] Health check and `/metrics` reachable on a public host. CORS set for the client (configurable now via `CORS_ORIGINS`).
+- [x] Public repo hygiene (secrets still to be checked before making it public): `HACKATHON.md` listing what is new since `pre-hackathon-baseline`, README with run instructions. Original wording: no secrets, `HACKATHON.md` listing what is new since
   `pre-hackathon-baseline`, README with run instructions.
 
 ---
@@ -270,12 +272,12 @@ many shallow ones.
 
 ## 14. Open items
 
-- [ ] Read the Meta **Model list** and fill the real model IDs into `registry.py`.
-- [ ] Claim the $150 Meta credits and request Baseten, Modal and Fireworks credits.
-- [ ] **Embeddings:** Meta's list shows no embedding model. Either keep the existing
+- [x] Read the Meta **Model list** and fill the real model IDs (set through `MODEL_FAST/SMART/DEEP` in `.env`).
+- [ ] (not verifiable from the repo) Claim the $150 Meta credits and request Baseten, Modal and Fireworks credits.
+- [x] **Embeddings:** decided: no Meta embedding model, so retrieval uses the offline `StaticEmbedder` unless `EMBEDDING_MODEL` is set; generation stays on Meta. Original note: Meta's list shows no embedding model. Either keep the existing
       embedder for retrieval only (generation stays on Meta) or ask in
       `#questions` / `#office-hours` whether one is available. Decide on Oct 27.
 - [ ] Decide the deploy host.
 - [ ] Rotate any old provider keys before making the repo public.
-- [ ] Rename `nudgeai_bend` to `nudgeai_backend` when copying into this repo, and
+- [x] Rename `nudgeai_bend` to `nudgeai_backend` when copying into this repo, and
       update paths in the READMEs.

@@ -28,18 +28,18 @@
 - Use Muse Code as the coding agent to build faster.
 
 ## Day-by-day schedule (Oct 27 – Nov 4)
-| Day | Goal |
-|---|---|
-| Oct 26 (today) | Claim the $150 Meta API credits (needs a card), request Baseten, Modal and Fireworks credits, join Discord, and decide solo or team (max 4). Read the Meta docs. |
-| Oct 27 | Fresh public repo plus baseline tag. Meta client swapped in and working end to end. Watch Agents 101 (12 PM ET). |
-| Oct 28 | Nudge Engine: quiet hours, cooldowns, high-priority exception, morning digest, nudges API. Watch Agents 102 (12 PM ET). |
-| Oct 29 | Composer using Muse Spark Open on Baseten. Habit stacking and Insights (numbers computed deterministically, LLM only phrases them). |
-| Oct 30 | Voice: Muse Voice Transcribe endpoint plus the mobile mic. Watch the Fireworks/open-models session. |
-| Oct 31 | Mobile: login/signup/OTP, Home, Habits, Tasks tabs wired to the real backend (`EXPO_PUBLIC_USE_MOCK=0`; fix the 8000 vs 8079 port mismatch). |
-| Nov 1 | Mobile: Chat with the proposals/confirm UI, Progress and Profile. Multimodal photo-to-tasks. |
-| Nov 2 | Agent trace view and eval suite. Expo push notifications. Deploy the backend to a public host (Railway, Fly or Modal) and build an installable Expo build or web build. |
-| Nov 3 | Feature freeze. Polish, bug bash, seed demo data, landing page, user quotes. Last full day for technical help from the organisers. |
-| Nov 4 | Record and edit the 3-minute video, write the README, verify the public repo and video links, **submit well before 9 PM ET**. |
+| Day | Goal | Status |
+|---|---|---|
+| Oct 26 (today) | Claim the $150 Meta API credits (needs a card), request Baseten, Modal and Fireworks credits, join Discord, and decide solo or team (max 4). Read the Meta docs. | Partly (Meta/Baseten keys in use; credits and decisions not verifiable here) |
+| Oct 27 | Fresh public repo plus baseline tag. Meta client swapped in and working end to end. Watch Agents 101 (12 PM ET). | Done (baseline tag added later, on Nov 4) |
+| Oct 28 | Nudge Engine: quiet hours, cooldowns, high-priority exception, morning digest, nudges API. Watch Agents 102 (12 PM ET). | Done |
+| Oct 29 | Composer using Muse Spark Open on Baseten. Habit stacking and Insights (numbers computed deterministically, LLM only phrases them). | Done |
+| Oct 30 | Voice: Muse Voice Transcribe endpoint plus the mobile mic. Watch the Fireworks/open-models session. | Done |
+| Oct 31 | Mobile: login/signup/OTP, Home, Habits, Tasks tabs wired to the real backend (`EXPO_PUBLIC_USE_MOCK=0`; fix the 8000 vs 8079 port mismatch). | Done |
+| Nov 1 | Mobile: Chat with the proposals/confirm UI, Progress and Profile. Multimodal photo-to-tasks. | Done |
+| Nov 2 | Agent trace view and eval suite. Expo push notifications. Deploy the backend to a public host (Railway, Fly or Modal) and build an installable Expo build or web build. | Partly: traces and push done; eval suite, deployment and installable build not done |
+| Nov 3 | Feature freeze. Polish, bug bash, seed demo data, landing page, user quotes. Last full day for technical help from the organisers. | Not verifiable here (landing page and user quotes not in the repo) |
+| Nov 4 | Record and edit the 3-minute video, write the README, verify the public repo and video links, **submit well before 9 PM ET**. | In progress: README and HACKATHON.md done; video and submission open |
 
 ## Demo video (3 min, 25% of the score)
 - 0:00–0:20: The problem (alarms startle, notification fatigue) and the startup pitch with evidence.

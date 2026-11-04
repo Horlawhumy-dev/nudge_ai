@@ -7,7 +7,7 @@ uses the API, and `../docs/NudgeAI_Meta_AI_Developer_7Day_Hackathon_MVP_Product_
 
 ## Status
 
-All three planned phases are implemented. `make check` runs `ruff`, `ruff format --check`, strict `mypy`
+Phases 1–4 of [`../docs/BACKEND_PLAN.md`](../docs/BACKEND_PLAN.md) are implemented. Not done: the labelled eval suite (Phase 5) and public deployment (Phase 6). `make check` runs `ruff`, `ruff format --check`, strict `mypy`
 and the full suite against a real PostgreSQL 16 + pgvector database (**430 tests, 1 skipped**).
 
 - **API:** 70 paths under `/api/v1` (interactive docs at `/docs`): auth with emailed codes and rotating
