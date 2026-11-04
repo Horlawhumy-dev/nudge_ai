@@ -1,6 +1,6 @@
 import { useRouter } from 'expo-router';
 import { useRef, useState } from 'react';
-import { StyleSheet, TextInput, View } from 'react-native';
+import { StyleSheet, type TextInputInstance, View } from 'react-native';
 
 import { BackButton, Button, FormError, Screen, Text, TextField } from '@/components/ui';
 import { PasswordChecklist } from '@/features/auth/components/PasswordChecklist';
@@ -17,7 +17,7 @@ export default function NewPassword() {
   const confirm = useField('', (v) => validateConfirmPassword(password.value, v));
   const [formError, setFormError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
-  const confirmRef = useRef<TextInput>(null);
+  const confirmRef = useRef<TextInputInstance>(null);
 
   const canSubmit = password.valid && confirm.valid;
 

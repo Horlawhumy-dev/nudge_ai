@@ -1,7 +1,7 @@
 import * as ImagePicker from 'expo-image-picker';
 import { useRouter } from 'expo-router';
 import { useRef, useState } from 'react';
-import { Pressable, StyleSheet, TextInput, View } from 'react-native';
+import { Pressable, StyleSheet, type TextInputInstance, View } from 'react-native';
 
 import { DEMO_MODE } from '@/constants/env';
 import { Icon, Screen, ScreenHeader, Text, TextField } from '@/components/ui';
@@ -24,7 +24,7 @@ export default function EditProfile() {
   const [uploading, setUploading] = useState<number | null>(null);
   const name = useField(user?.name ?? '', validateFullName);
   const email = useField(user?.email ?? '', validateEmail);
-  const emailRef = useRef<TextInput>(null);
+  const emailRef = useRef<TextInputInstance>(null);
 
   // With an account on the server, changing the email needs a confirmation code (not built yet),
   // so only the static demo lets it be edited here.

@@ -1,6 +1,6 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useRef, useState } from 'react';
-import { StyleSheet, TextInput, View } from 'react-native';
+import { StyleSheet, type TextInputInstance, View } from 'react-native';
 
 import {
   BackButton,
@@ -36,7 +36,7 @@ export default function Login() {
   const password = useField('', validatePasswordPresent);
   const [formError, setFormError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
-  const passwordRef = useRef<TextInput>(null);
+  const passwordRef = useRef<TextInputInstance>(null);
 
   // Inactive until both fields are valid, like every other primary action.
   const canSubmit = (knownEmail !== null || email.valid) && password.valid;

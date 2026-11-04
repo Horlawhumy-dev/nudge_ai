@@ -122,7 +122,7 @@ export default function Chat() {
           keyExtractor={(m) => m.id}
           renderItem={({ item }) => <MessageBubble message={item} />}
           ItemSeparatorComponent={Gap}
-          ListFooterComponent={isReplying && !streaming ? <TypingIndicator /> : null}
+          ListFooterComponent={isReplying && !streaming ? <TypingIndicator /> : undefined}
           contentContainerStyle={styles.list}
           showsVerticalScrollIndicator={false}
           keyboardShouldPersistTaps="handled"

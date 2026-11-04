@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { Platform, Pressable, StyleSheet, TextInput, View } from 'react-native';
+import { Platform, Pressable, StyleSheet, TextInput, type TextInputInstance, View } from 'react-native';
 
 import { colors, fonts, radius } from '@/theme';
 
@@ -22,7 +22,7 @@ export function OtpInput({
   autoFocus = true,
   error = false,
 }: OtpInputProps) {
-  const inputRef = useRef<TextInput>(null);
+  const inputRef = useRef<TextInputInstance>(null);
   const [focused, setFocused] = useState(false);
   const active = Math.min(value.length, length - 1);
 

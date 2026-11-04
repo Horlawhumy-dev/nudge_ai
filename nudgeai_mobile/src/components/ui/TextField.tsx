@@ -4,6 +4,7 @@ import {
   Pressable,
   StyleSheet,
   TextInput,
+  type TextInputInstance,
   View,
   type TextInputProps,
   type StyleProp,
@@ -28,7 +29,7 @@ type TextFieldProps = Omit<TextInputProps, 'style'> & {
   /** Icon or control shown at the right edge (e.g. a calendar glyph). */
   trailing?: ReactNode;
   /** Ref to the underlying TextInput, for moving focus between fields. */
-  inputRef?: Ref<TextInput>;
+  inputRef?: Ref<TextInputInstance>;
   /** `pill` is the auth/onboarding look; `filled` is the sheet look. */
   appearance?: 'pill' | 'filled';
   containerStyle?: StyleProp<ViewStyle>;

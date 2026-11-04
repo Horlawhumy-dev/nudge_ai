@@ -8,7 +8,7 @@ import { colors, gutter, shadows } from '@/theme';
 
 import { TAB_BAR_HEIGHT, TAB_ITEMS, type TabName } from './tabs';
 
-export function FloatingTabBar({ state, navigation }: BottomTabBarProps) {
+export function FloatingTabBar({ state, emitter, navigateToTab }: BottomTabBarProps) {
   const insets = useSafeAreaInsets();
 
   return (
@@ -24,14 +24,14 @@ export function FloatingTabBar({ state, navigation }: BottomTabBarProps) {
           const tint = focused ? colors.primary : colors.textSecondary;
 
           const onPress = () => {
-            const event = navigation.emit({
+            const event = emitter.emit({
               type: 'tabPress',
               target: route.key,
               canPreventDefault: true,
             });
             if (!focused && !event.defaultPrevented) {
               haptics.select();
-              navigation.navigate(route.name);
+              navigateToTab(route.key);
             }
           };
 
