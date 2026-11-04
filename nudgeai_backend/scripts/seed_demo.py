@@ -95,4 +95,8 @@ def main() -> int:
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    try:
+        raise SystemExit(main())
+    except httpx.ConnectError:
+        print("Cannot reach the API. Start it with `make run`, or pass --api.", file=sys.stderr)
+        raise SystemExit(1)
