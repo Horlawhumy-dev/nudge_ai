@@ -64,7 +64,7 @@ Full design: [`docs/BACKEND_PLAN.md`](docs/BACKEND_PLAN.md). Product spec: [`doc
 
 The hackathon rules require new work to be clearly identified. This repo uses a tag to separate it:
 
-- **Before the event (Sept 27 – Oct 3), tag `pre-hackathon-baseline` *(not created yet: the tag still has to be added to the commit that is the baseline)*:** FastAPI backend with auth, habits, tasks, memory with pgvector search, a model router with a confirm-gated tool loop, and an Expo app with onboarding on a mock API. This used a different model provider.
+- **Before the event (Sept 27 – Oct 3), tag `pre-hackathon-baseline`:** the backend import, commit `cd64108`. FastAPI backend with auth, habits, tasks, memory with pgvector search, a model router with a confirm-gated tool loop, and an Expo app with onboarding on a mock API. This used a different model provider.
 - **During the hackathon (Oct 27 – Nov 4):** everything after that tag.
   - Meta Model API and Baseten integration, replacing the previous provider
   - The Nudge Decision Engine, scheduler and worker
@@ -75,7 +75,7 @@ The hackathon rules require new work to be clearly identified. This repo uses a 
   - Mobile Home, Habits, Tasks, Chat, Progress and Profile screens wired to the real backend
   - Not yet: deployment and a model-eval suite
 
-`git diff pre-hackathon-baseline..main` is the exact list of hackathon changes. A running list in `HACKATHON.md` is still to be written.
+`git diff pre-hackathon-baseline..main` shows the backend changes. [`HACKATHON.md`](HACKATHON.md) is the full list, including the mobile app, which was written in this repository from Oct 27.
 
 ## Repository layout
 
